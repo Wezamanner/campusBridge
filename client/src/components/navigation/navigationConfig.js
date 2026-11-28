@@ -16,6 +16,7 @@ import {
   Globe,
   User,
   Sparkles,
+  HelpCircle,
 } from 'lucide-react';
 
 export const ROLE_NAVIGATION = {
@@ -30,6 +31,7 @@ export const ROLE_NAVIGATION = {
     { name: 'Achievements',path: '/student/analytics',     icon: LineChart },
     { name: 'Messages',    path: '/student/messages',      icon: MessageSquare },
     { name: 'Notifications',path: '/student/notifications',icon: Bell },
+    { name: 'Help',        path: '/student/help',          icon: HelpCircle },
   ],
   instructor: [
     { name: 'Dashboard',     path: '/instructor/dashboard',     icon: LayoutDashboard },
@@ -39,6 +41,7 @@ export const ROLE_NAVIGATION = {
     { name: 'Messages',      path: '/instructor/messages',      icon: MessageSquare },
     { name: 'Notifications', path: '/instructor/notifications', icon: Bell },
     { name: 'Profile',       path: '/instructor/profile',       icon: User },
+    { name: 'Help',          path: '/instructor/help',          icon: HelpCircle },
   ],
   coordinator: [
     { name: 'Dashboard',    path: '/coordinator/dashboard',    icon: LayoutDashboard },
@@ -50,6 +53,7 @@ export const ROLE_NAVIGATION = {
     { name: 'Messages',     path: '/coordinator/messages',     icon: MessageSquare },
     { name: 'Notifications',path: '/coordinator/notifications',icon: Bell },
     { name: 'Profile',      path: '/coordinator/profile',      icon: User },
+    { name: 'Help',         path: '/coordinator/help',         icon: HelpCircle },
   ],
   admin: [
     { name: 'Dashboard',    path: '/admin/dashboard',      icon: LayoutDashboard },
@@ -61,6 +65,7 @@ export const ROLE_NAVIGATION = {
     { name: 'Messages',     path: '/admin/messages',       icon: MessageSquare },
     { name: 'Notifications',path: '/admin/notifications',  icon: Bell },
     { name: 'Profile',      path: '/admin/profile',        icon: User },
+    { name: 'Help',         path: '/admin/help',           icon: HelpCircle },
   ],
 };
 
