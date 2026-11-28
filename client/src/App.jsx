@@ -41,6 +41,7 @@ import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import MessagesPage from './pages/shared/MessagesPage.jsx';
 import NotificationsPage from './pages/shared/NotificationsPage.jsx';
 import ProfilePage from './pages/shared/ProfilePage.jsx';
+import HelpPage from './pages/shared/HelpPage.jsx';
 
 export default function App() {
   return (
@@ -68,6 +69,7 @@ export default function App() {
             <Route path="/student/achievements"    element={<ProtectedRoute allowedRoles={['student']}><StudentAchievementsPage /></ProtectedRoute>} />
             <Route path="/student/messages"        element={<ProtectedRoute allowedRoles={['student']}><StudentMessagesPage /></ProtectedRoute>} />
             <Route path="/student/notifications"   element={<ProtectedRoute allowedRoles={['student']}><StudentNotificationsPage /></ProtectedRoute>} />
+            <Route path="/student/help"            element={<ProtectedRoute allowedRoles={['student']}><HelpPage /></ProtectedRoute>} />
 
             {/* ── Instructor ──────────────────────────────────────────── */}
             <Route path="/instructor/dashboard"   element={<ProtectedRoute allowedRoles={['instructor']}><InstructorDashboard /></ProtectedRoute>} />
@@ -79,6 +81,7 @@ export default function App() {
             <Route path="/instructor/messages"    element={<ProtectedRoute allowedRoles={['instructor']}><MessagesPage /></ProtectedRoute>} />
             <Route path="/instructor/notifications" element={<ProtectedRoute allowedRoles={['instructor']}><NotificationsPage /></ProtectedRoute>} />
             <Route path="/instructor/profile"     element={<ProtectedRoute allowedRoles={['instructor']}><ProfilePage /></ProtectedRoute>} />
+            <Route path="/instructor/help"        element={<ProtectedRoute allowedRoles={['instructor']}><HelpPage /></ProtectedRoute>} />
 
             {/* ── Coordinator ─────────────────────────────────────────── */}
             <Route path="/coordinator/dashboard"      element={<ProtectedRoute allowedRoles={['coordinator']}><CoordinatorDashboard /></ProtectedRoute>} />
@@ -91,6 +94,7 @@ export default function App() {
             <Route path="/coordinator/messages"       element={<ProtectedRoute allowedRoles={['coordinator']}><MessagesPage /></ProtectedRoute>} />
             <Route path="/coordinator/notifications"  element={<ProtectedRoute allowedRoles={['coordinator']}><NotificationsPage /></ProtectedRoute>} />
             <Route path="/coordinator/profile"        element={<ProtectedRoute allowedRoles={['coordinator']}><ProfilePage /></ProtectedRoute>} />
+            <Route path="/coordinator/help"           element={<ProtectedRoute allowedRoles={['coordinator']}><HelpPage /></ProtectedRoute>} />
 
             {/* ── Admin ───────────────────────────────────────────────── */}
             <Route path="/admin/dashboard"      element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
@@ -103,6 +107,7 @@ export default function App() {
             <Route path="/admin/notifications"  element={<ProtectedRoute allowedRoles={['admin']}><NotificationsPage /></ProtectedRoute>} />
             <Route path="/admin/messages"       element={<ProtectedRoute allowedRoles={['admin']}><MessagesPage /></ProtectedRoute>} />
             <Route path="/admin/profile"        element={<ProtectedRoute allowedRoles={['admin']}><ProfilePage /></ProtectedRoute>} />
+            <Route path="/admin/help"           element={<ProtectedRoute allowedRoles={['admin']}><HelpPage /></ProtectedRoute>} />
 
             {/* ── Fallback ────────────────────────────────────────────── */}
             <Route path="*" element={<LandingPage />} />
