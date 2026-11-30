@@ -181,3 +181,24 @@ export const createAnnouncement = async (req, res, next) => {
     next(err);
   }
 };
+
+/**
+ * @route   POST /api/v1/admin/announcements/preview
+ * @desc    Preview an announcement without publishing
+ * @access  Protected — admin only
+ */
+export const previewAnnouncement = async (req, res, next) => {
+  try {
+    const preview = await settingsService.previewAnnouncement(req.body);
+    return res.status(200).json({
+      success: true,
+      message: 'Preview generated.',
+      data: preview,
+    });
+  } catch (err) {
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
+};
