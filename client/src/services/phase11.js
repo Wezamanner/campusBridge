@@ -155,6 +155,31 @@ export const adminService = {
   },
 
   /**
+   * Update announcement (FR-47)
+   * @param {string} id - Announcement ID
+   * @param {Object} updates - { message, audience, endsAt, published }
+   */
+  updateAnnouncement: (id, updates) => {
+    return api.put(`/admin/announcements/${id}`, updates);
+  },
+
+  /**
+   * Delete announcement (FR-47)
+   * @param {string} id - Announcement ID
+   */
+  deleteAnnouncement: (id) => {
+    return api.delete(`/admin/announcements/${id}`);
+  },
+
+  /**
+   * Preview announcement before publishing (FR-47)
+   * @param {Object} data - { message, audience, endsAt }
+   */
+  previewAnnouncement: (data) => {
+    return api.post('/admin/announcements/preview', data);
+  },
+
+  /**
    * Update public website content (UC-A04, FR-47)
    * @param {Object} content - { heroTitle, heroSubtitle, aboutText, announcementBanner }
    */
