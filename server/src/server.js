@@ -39,6 +39,7 @@ import announcementsRoutes from './routes/announcements.routes.js';
 import helpRoutes from './routes/help.routes.js';
 
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { initializeScheduler, shutdownScheduler } from './services/scheduler.service.js';
 
 const app = express();
 
@@ -119,9 +120,41 @@ const PORT = config.port;
 // Connect Database and Start Server
 export const startServer = async () => {
   await connectDB();
-  app.listen(PORT, () => {
+
+  // GAP-06: Initialize deadline notification scheduler (SRS FR-14)
+  initializeScheduler();
+
+  const server = app.listen(PORT, () => {
     console.log(`[CampusBridge Server] Running in ${config.nodeEnv} mode on http://localhost:${PORT}`);
   });
+
+  // Graceful shutdown handler
+  const gracefulShutdown = async (signal) => {
+    console.log(`\n[Server] ${signal} received. Starting graceful shutdown...`);
+    
+    // Stop accepting new connections
+    server.close(async () => {
+      console.log('[Server] HTTP server closed.');
+      
+      // Shutdown scheduler
+      await shutdownScheduler();
+      
+      console.log('[Server] Shutdown complete. Exiting.');
+      process.exit(0);
+    });
+
+    // Force exit if shutdown takes too long
+    setTimeout(() => {
+      console.error('[Server] Forced shutdown after timeout.');
+      process.exit(1);
+    }, 35000); // 35s timeout (scheduler has 30s max wait)
+  };
+
+  // Register shutdown handlers
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+  return server;
 };
 
 // Only start server when executed directly or when invoked by test suites with designated PORT
