@@ -145,6 +145,26 @@ router.post('/courses/:id/students', async (req, res, next) => {
       enrolledAt: new Date(),
     });
 
+    // GAP-04: Log ENROLL_COURSE activity for coordinator-initiated enrollment (SRS FR-21)
+    try {
+      const { ActivityLog } = await import('../models/ActivityLog.js');
+      await ActivityLog.create({
+        userId: studentId,
+        action: 'ENROLL_COURSE',
+        targetType: 'Course',
+        targetId: id,
+        meta: {
+          courseCode: course.code,
+          courseTitle: course.title,
+          enrollmentId: enrollment._id.toString(),
+          coordinatorAssigned: true,
+        },
+      });
+    } catch (logErr) {
+      console.error('[ActivityLog Error] Failed to log ENROLL_COURSE (coordinator-assigned):', logErr.message);
+      // Non-blocking — enrollment succeeds even if logging fails
+    }
+
     return res.status(201).json({
       success: true,
       message: `Student ${student.name} assigned to ${course.code} successfully.`,
