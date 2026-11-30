@@ -163,6 +163,11 @@ export async function processDeadlineNotifications(options = {}) {
             assignmentId: assignment._id.toString(),
           });
         } catch (err) {
+          // Handle duplicate key error (E11000) from unique index - expected in multi-instance deployments
+          if (err.code === 11000) {
+            summary.duplicatesSkipped++;
+            continue;
+          }
           console.error('[Deadline Notification Dispatch Error]:', err.message);
         }
       } else {
