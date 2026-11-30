@@ -21,6 +21,7 @@ import {
   updatePublicContent,
   getAdminAnnouncements,
   createAnnouncement,
+  previewAnnouncement,
 } from '../controllers/settings.controller.js';
 
 const router = express.Router();
@@ -87,6 +88,13 @@ router.get('/announcements', getAdminAnnouncements);
  * @access  Protected — admin only
  */
 router.post('/announcements', createAnnouncement);
+
+/**
+ * @route   POST /api/v1/admin/announcements/preview
+ * @desc    Preview an announcement without publishing (FR-47)
+ * @access  Protected — admin only
+ */
+router.post('/announcements/preview', previewAnnouncement);
 
 export default router;
 
