@@ -49,5 +49,16 @@ const notificationSchema = new mongoose.Schema(
 
 notificationSchema.index({ userId: 1, read: 1, createdAt: -1 });
 
+// GAP-06: Compound index for deadline notification duplicate prevention in multi-instance deployments
+// Prevents race conditions when multiple scheduler instances check for duplicates simultaneously
+notificationSchema.index(
+  { userId: 1, type: 1, title: 1, link: 1 },
+  { 
+    unique: true, 
+    partialFilterExpression: { type: 'deadline' },
+    name: 'deadline_notification_uniqueness'
+  }
+);
+
 export const Notification = mongoose.model('Notification', notificationSchema);
 export default Notification;
