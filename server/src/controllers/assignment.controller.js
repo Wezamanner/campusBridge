@@ -77,6 +77,26 @@ export const createAssignment = async (req, res) => {
       allowLate: typeof allowLate === 'boolean' ? allowLate : allowLate === 'true',
     });
 
+    // GAP-05: Notify all enrolled students of new assignment (SRS FR-14)
+    try {
+      const enrollments = await Enrollment.find({ courseId: course._id }).select('studentId').lean();
+      if (enrollments.length > 0) {
+        const notifications = enrollments.map((e) => ({
+          userId: e.studentId,
+          type: 'system',  // 'assignment' not in Notification schema enum
+          title: `New Assignment: ${assignment.title}`,
+          message: `A new assignment "${assignment.title}" has been posted in ${course.code}. Deadline: ${new Date(
+            assignment.deadline
+          ).toLocaleDateString()}.`,
+          link: `/student/courses/${course._id}`,
+        }));
+        await Notification.insertMany(notifications);
+      }
+    } catch (notifErr) {
+      console.error('[Notification Dispatch Error] Assignment creation notification failed:', notifErr.message);
+      // Non-blocking — assignment creation succeeds even if notifications fail
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Assignment created successfully.',
@@ -557,6 +577,27 @@ export const submitAssignment = async (req, res) => {
       existingSubmission.status = 'Submitted';
       await existingSubmission.save();
 
+      // GAP-04: Log SUBMIT_ASSIGNMENT activity for resubmission (SRS FR-21)
+      try {
+        const { ActivityLog } = await import('../models/ActivityLog.js');
+        await ActivityLog.create({
+          userId: req.user._id,
+          action: 'SUBMIT_ASSIGNMENT',
+          targetType: 'Submission',
+          targetId: existingSubmission._id,
+          meta: {
+            assignmentId: assignment._id.toString(),
+            assignmentTitle: assignment.title,
+            courseId: course._id.toString(),
+            courseCode: course.code,
+            isResubmission: true,
+          },
+        });
+      } catch (logErr) {
+        console.error('[ActivityLog Error] Failed to log SUBMIT_ASSIGNMENT (resubmission):', logErr.message);
+        // Non-blocking — submission succeeds even if logging fails
+      }
+
       // Delete previous file from disk defensively only after database save has succeeded
       if (req.file && previousFilePath && fs.existsSync(previousFilePath) && previousFilePath !== permanentFileData?.path) {
         try {
@@ -612,6 +653,26 @@ export const submitAssignment = async (req, res) => {
       status: 'Submitted',
       submittedAt: new Date(),
     });
+
+    // GAP-04: Log SUBMIT_ASSIGNMENT activity (SRS FR-21)
+    try {
+      const { ActivityLog } = await import('../models/ActivityLog.js');
+      await ActivityLog.create({
+        userId: req.user._id,
+        action: 'SUBMIT_ASSIGNMENT',
+        targetType: 'Submission',
+        targetId: submission._id,
+        meta: {
+          assignmentId: assignment._id.toString(),
+          assignmentTitle: assignment.title,
+          courseId: course._id.toString(),
+          courseCode: course.code,
+        },
+      });
+    } catch (logErr) {
+      console.error('[ActivityLog Error] Failed to log SUBMIT_ASSIGNMENT:', logErr.message);
+      // Non-blocking — submission succeeds even if logging fails
+    }
 
     // In-app notification for instructor — FR-14 (non-blocking)
     if (course.instructorId) {
