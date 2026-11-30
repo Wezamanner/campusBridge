@@ -169,6 +169,24 @@ export const login = async ({ email, password }) => {
   user.lastLoginAt = new Date();
   await user.save();
 
+  // GAP-04: Log USER_LOGIN activity (SRS FR-21)
+  try {
+    const { ActivityLog } = await import('../models/ActivityLog.js');
+    await ActivityLog.create({
+      userId: user._id,
+      action: 'USER_LOGIN',
+      targetType: 'User',
+      targetId: user._id,
+      meta: {
+        // IP capture requires controller-layer access to req.ip
+        // User agent capture requires controller-layer access to req.headers
+      },
+    });
+  } catch (logErr) {
+    console.error('[ActivityLog Error] Failed to log USER_LOGIN:', logErr.message);
+    // Non-blocking — login succeeds even if logging fails
+  }
+
   // Generate JWT
   const token = generateToken(user);
 
