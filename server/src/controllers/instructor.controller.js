@@ -319,6 +319,30 @@ export const gradeSubmission = async (req, res) => {
       // Progress will be recalculated on next grading or can be manually triggered
     }
 
+    // GAP-04: Log GRADE_ASSIGNMENT activity (SRS FR-21)
+    try {
+      const { ActivityLog } = await import('../models/ActivityLog.js');
+      await ActivityLog.create({
+        userId: instructorId,
+        action: 'GRADE_ASSIGNMENT',
+        targetType: 'Grade',
+        targetId: savedGrade._id,
+        meta: {
+          submissionId: submission._id.toString(),
+          assignmentId: assignment._id.toString(),
+          assignmentTitle: assignment.title,
+          studentId: submission.studentId.toString(),
+          courseId: submission.courseId.toString(),
+          courseCode: course.code,
+          score: numScore,
+          maxScore: assignment.maxScore,
+        },
+      });
+    } catch (logErr) {
+      console.error('[ActivityLog Error] Failed to log GRADE_ASSIGNMENT:', logErr.message);
+      // Non-blocking — grading succeeds even if logging fails
+    }
+
     // In-app notification for student — FR-14 (non-blocking)
     try {
       await Notification.create({
